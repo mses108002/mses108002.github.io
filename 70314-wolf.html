@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>狼人殺：森林大戰</title>
+    <style>
+        /* 深色森林背景 */
+        body {
+            background-color: #1a1a2e;
+            background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1448375232540-6b920424695c?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            color: #e0e0e0;
+            font-family: 'Noto Sans TC', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* 桌遊卡牌容器 */
+        .game-card {
+            background: #2c1e16;
+            border: 5px solid #8d6e63;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            width: 500px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* 可愛圖片區域 */
+        .character-icons {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .icon-box {
+            width: 80px;
+            text-align: center;
+        }
+
+        .icon-box img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #ffccbc;
+            background: #4e342e;
+        }
+
+        .icon-box span {
+            display: block;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        h1 {
+            color: #ff5252;
+            text-shadow: 2px 2px 4px #000;
+            margin: 0 0 10px 0;
+            letter-spacing: 3px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #1a1a1a;
+            color: #fb8c00;
+            border: 2px solid #5d4037;
+            border-radius: 10px;
+            padding: 10px;
+            font-family: monospace;
+            box-sizing: border-box;
+            resize: none;
+        }
+
+        button {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 1.1em;
+            margin-top: 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        /* 判定結果顯示 */
+        #result-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-top: 1px solid #5d4037;
+        }
+
+        .winner-text {
+            font-size: 2em;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .color-wolf { color: #ff5252; text-shadow: 0 0 10px #ff0000; }
+        .color-town { color: #69f0ae; text-shadow: 0 0 10px #00c853; }
+        .color-wrong { color: #ffd740; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <!-- 加入可愛角色圖片 -->
+    <div class="character-icons">
+        <div class="icon-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/4113/4113063.png" alt="狼人">
+            <span>狼人 (-1)</span>
+        </div>
+        <div class="icon-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/2830/2830531.png" alt="平民">
+            <span>平民 (0)</span>
+        </div>
+        <div class="icon-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/2911/2911364.png" alt="神職">
+            <span>神職 (1)</span>
+        </div>
+    </div>
+
+    <h1>狼人殺判定</h1>
+    <p style="font-size: 0.9em; color: #bcaaa4;">輸入玩家人數、身分與淘汰編號 (0結束)</p>
+
+    <textarea id="gameData" placeholder="例如：
+6
+0 1 0 1 -1 -1
+1
+5
+3
+0"></textarea>
+
+    <button onclick="calculateGame()">執行判決</button>
+
+    <div id="result-box">
+        <div id="output" class="winner-text"></div>
+    </div>
+</div>
+
+<script>
+    function calculateGame() {
+        const input = document.getElementById('gameData').value.trim().split(/\s+/).map(Number);
+        const output = document.getElementById('output');
+        
+        if (input.length < 2) return;
+
+        let i = 0;
+        const N = input[i++]; // 來源 [1]: 第一列為玩家人數
+        const roles = [];
+        for (let j = 0; j < N; j++) {
+            roles.push(input[i++]); // 來源 [1]: 第二列為玩家身分 (-1, 0, 1)
+        }
+
+        const outList = new Set();
+        let wrongOccurred = false;
+
+        while (i < input.length) {
+            const X = input[i++];
+            if (X === 0) break; // 來源 [1]: 輸入為 0 時結束遊戲
+
+            if (outList.has(X)) {
+                wrongOccurred = true; // 來源 [1]: 已淘汰玩家再次被淘汰
+                break;
+            }
+            outList.add(X);
+        }
+
+        if (wrongOccurred) {
+            output.innerText = "Wrong";
+            output.className = "winner-text color-wrong";
+        } else {
+            let wolfSurvived = false;
+            for (let k = 0; k < N; k++) {
+                // 來源 [1]: 判斷是否仍有狼人 (-1) 存活
+                if (roles[k] === -1 && !outList.has(k + 1)) {
+                    wolfSurvived = true;
+                    break;
+                }
+            }
+
+            if (wolfSurvived) {
+                output.innerText = "Werewolves"; // 來源 [1]: 狼人獲勝
+                output.className = "winner-text color-wolf";
+            } else {
+                output.innerText = "Townsfolk"; // 來源 [1]: 好人獲勝
+                output.className = "winner-text color-town";
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
