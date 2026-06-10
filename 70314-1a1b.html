@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warriors 1A2B Challenge</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+    --warriors-blue:#1D428A;
+    --warriors-gold:#FFC72C;
+    --dark:#0d1117;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.75),
+        rgba(0,0,0,.75)
+    ),
+    url("https://images.unsplash.com/photo-1517649763962-0c623066013b?w=1600");
+
+    background-size:cover;
+    background-position:center;
+}
+
+.container{
+    width:100%;
+    max-width:850px;
+
+    background:rgba(10,15,25,.95);
+
+    border:3px solid var(--warriors-gold);
+
+    border-radius:25px;
+
+    padding:30px;
+
+    box-shadow:
+    0 0 25px rgba(255,199,44,.35);
+}
+
+.arena-banner{
+    background:
+    linear-gradient(
+    90deg,
+    var(--warriors-blue),
+    var(--warriors-gold),
+    var(--warriors-blue)
+    );
+
+    color:white;
+
+    text-align:center;
+
+    font-weight:bold;
+
+    letter-spacing:3px;
+
+    padding:12px;
+
+    border-radius:12px;
+
+    margin-bottom:20px;
+}
+
+.warriors-header{
+    text-align:center;
+    font-size:4rem;
+    animation:spinGlow 8s linear infinite;
+}
+
+@keyframes spinGlow{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+.title{
+    text-align:center;
+
+    color:var(--warriors-gold);
+
+    margin-top:10px;
+
+    font-size:2.6rem;
+
+    text-shadow:
+    0 0 10px var(--warriors-gold),
+    0 0 20px var(--warriors-gold);
+}
+
+.subtitle{
+    text-align:center;
+    color:#ddd;
+    margin:10px 0 25px;
+}
+
+.scoreboard{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.card{
+    background:#131d33;
+    border:1px solid var(--warriors-gold);
+    border-radius:15px;
+    padding:15px 30px;
+    text-align:center;
+    min-width:140px;
+}
+
+.card h3{
+    color:var(--warriors-gold);
+    margin-bottom:8px;
+}
+
+.card div{
+    color:white;
+    font-size:1.3rem;
+    font-weight:bold;
+}
+
+.input-area{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input{
+    flex:1;
+    padding:15px;
+    border-radius:10px;
+    border:2px solid #333;
+    background:#111827;
+    color:white;
+    font-size:1.2rem;
+    text-align:center;
+}
+
+input:focus{
+    outline:none;
+    border-color:var(--warriors-gold);
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:15px 25px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.guess-btn{
+    background:var(--warriors-blue);
+    color:white;
+}
+
+.guess-btn:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 20px var(--warriors-blue);
+}
+
+.restart-btn{
+    background:var(--warriors-gold);
+    color:black;
+}
+
+.restart-btn:hover{
+    transform:scale(1.05);
+}
+
+.message{
+    text-align:center;
+    min-height:50px;
+    font-size:1.15rem;
+    margin-bottom:20px;
+    color:white;
+}
+
+.win{
+    color:var(--warriors-gold);
+
+    font-size:1.7rem;
+
+    font-weight:bold;
+
+    text-shadow:
+    0 0 10px var(--warriors-gold),
+    0 0 20px var(--warriors-gold),
+    0 0 40px var(--warriors-gold);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:var(--warriors-blue);
+    color:var(--warriors-gold);
+    padding:12px;
+}
+
+td{
+    color:white;
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #2d3748;
+}
+
+tr:hover{
+    background:rgba(255,199,44,.1);
+}
+
+@media(max-width:700px){
+
+.input-area{
+    flex-direction:column;
+}
+
+.title{
+    font-size:2rem;
+}
+
+.warriors-header{
+    font-size:3rem;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="arena-banner">
+GOLDEN STATE WARRIORS
+</div>
+
+<div class="warriors-header">
+🏆
+</div>
+
+<h1 class="title">
+WARRIORS 1A2B CHALLENGE
+</h1>
+
+<p class="subtitle">
+Dub Nation 數字挑戰賽
+</p>
+
+<div class="scoreboard">
+
+<div class="card">
+<h3>回合數</h3>
+<div id="round">0</div>
+</div>
+
+<div class="card">
+<h3>最佳紀錄</h3>
+<div id="best">----</div>
+</div>
+
+</div>
+
+<div class="input-area">
+
+<input
+id="guessInput"
+maxlength="4"
+placeholder="輸入4位不重複數字">
+
+<button class="guess-btn" onclick="checkGuess()">
+投籃
+</button>
+
+<button class="restart-btn" onclick="newGame()">
+新球季
+</button>
+
+</div>
+
+<div id="message" class="message"></div>
+
+<table>
+
+<thead>
+<tr>
+<th>回合</th>
+<th>猜測</th>
+<th>結果</th>
+</tr>
+</thead>
+
+<tbody id="historyBody">
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let answer="";
+let round=0;
+
+let bestScore=
+localStorage.getItem("warriors_best") || "----";
+
+document.getElementById("best").innerText=
+bestScore;
+
+function generateAnswer(){
+
+let nums="0123456789".split("");
+
+answer="";
+
+for(let i=0;i<4;i++){
+
+let index=
+Math.floor(Math.random()*nums.length);
+
+answer+=nums[index];
+
+nums.splice(index,1);
+
+}
+
+console.log("答案:",answer);
+}
+
+function validInput(num){
+
+return /^\d{4}$/.test(num)
+&& new Set(num).size===4;
+
+}
+
+function showMessage(text,color,win=false){
+
+const msg=document.getElementById("message");
+
+msg.innerHTML=text;
+
+msg.style.color=color;
+
+if(win){
+msg.classList.add("win");
+}
+else{
+msg.classList.remove("win");
+}
+}
+
+function addHistory(round,guess,result){
+
+const row=`
+<tr>
+<td>${round}</td>
+<td>${guess}</td>
+<td>${result}</td>
+</tr>
+`;
+
+document
+.getElementById("historyBody")
+.insertAdjacentHTML("afterbegin",row);
+}
+
+function checkGuess(){
+
+const input=
+document.getElementById("guessInput");
+
+const guess=
+input.value.trim();
+
+if(!validInput(guess)){
+
+showMessage(
+"請輸入4位不重複數字",
+"#ff6666"
+);
+
+return;
+}
+
+round++;
+
+document.getElementById("round")
+.innerText=round;
+
+let A=0;
+let B=0;
+
+for(let i=0;i<4;i++){
+
+if(guess[i]===answer[i]){
+A++;
+}
+else if(answer.includes(guess[i])){
+B++;
+}
+
+}
+
+addHistory(
+round,
+guess,
+`${A}A${B}B`
+);
+
+if(A===4){
+
+showMessage(
+`🏆 MVP！Curry 等級神射手！<br>
+你用了 ${round} 回合猜中 ${answer}`,
+"#FFC72C",
+true
+);
+
+confetti({
+particleCount:250,
+spread:180,
+origin:{y:0.6}
+});
+
+if(
+bestScore==="----" ||
+round<Number(bestScore)
+){
+bestScore=round;
+
+localStorage.setItem(
+"warriors_best",
+round
+);
+
+document.getElementById("best")
+.innerText=round;
+}
+
+}
+else{
+
+showMessage(
+`🏀 ${guess} ➜ ${A}A${B}B`,
+"#FFC72C"
+);
+
+}
+
+input.value="";
+input.focus();
+}
+
+function newGame(){
+
+round=0;
+
+document.getElementById("round")
+.innerText="0";
+
+document.getElementById("historyBody")
+.innerHTML="";
+
+document.getElementById("guessInput")
+.value="";
+
+showMessage(
+"🏀 Chase Center 開賽！開始挑戰吧！",
+"white"
+);
+
+generateAnswer();
+}
+
+document
+.getElementById("guessInput")
+.addEventListener("keypress",e=>{
+
+if(e.key==="Enter"){
+checkGuess();
+}
+
+});
+
+generateAnswer();
+
+showMessage(
+"🏀 歡迎來到 Warriors 1A2B Challenge！",
+"white"
+);
+
+</script>
+
+</body>
+</html>
